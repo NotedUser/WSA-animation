@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WSA — Version 1 (Replay)</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#fff;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:40px}
+.wrap{font-family:'Noto Sans',sans-serif;padding:40px 32px 32px;max-width:900px;width:100%}
+.grid{display:grid;grid-template-columns:1fr 1px 1fr;gap:0}
+.divider{background:#EBE9E7}
+.panel{padding:0 32px}
+.panel:first-child{padding-left:0}
+.panel:last-child{padding-right:0}
+.panel-title{font-size:14px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-bottom:3px}
+.panel-sub{font-size:11px;font-weight:300;color:#7b7e8f;margin-bottom:14px;letter-spacing:.02em}
+.chart-row{display:flex;align-items:stretch;gap:0}
+.y-axis-label{writing-mode:vertical-rl;transform:rotate(180deg);font-size:8px;font-weight:300;color:#BBBCBC;white-space:nowrap;margin-right:4px;align-self:center}
+.y-axis{display:flex;flex-direction:column;justify-content:space-between;width:20px;margin-right:6px;height:180px;flex-shrink:0}
+.y-label{font-size:8px;font-weight:300;color:#BBBCBC;text-align:right;line-height:1}
+.chart-col{flex:1}
+.bars-outer{height:180px;border-left:1px solid #BBBCBC;border-bottom:1px solid #BBBCBC;display:flex;align-items:flex-end;padding:0;gap:2px}
+.bar{display:block;border-radius:0;transform-origin:bottom}
+.x-labels{display:flex;justify-content:space-between;padding:5px 0 0;margin-left:50px}
+.x-label{font-size:8px;font-weight:300;color:#BBBCBC}
+.x-axis-label{font-size:8px;font-weight:300;color:#BBBCBC;text-align:center;margin-top:2px;margin-left:50px}
+.tags{margin-top:20px;display:flex;flex-direction:column;gap:0}
+.tag-item{font-size:11px;font-weight:300;color:#515065;line-height:1.4;padding:8px 0;border-top:1px solid #EBE9E7;opacity:0;transition:opacity 0.6s ease}
+.tag-item:last-child{border-bottom:1px solid #EBE9E7}
+.footer-txt{font-size:9px;font-weight:300;color:#BBBCBC;text-align:center;margin-top:32px;letter-spacing:.05em;text-transform:uppercase;opacity:0;transition:opacity 0.6s ease}
+@keyframes growUp{from{transform:scaleY(0);transform-origin:bottom;opacity:0}to{transform:scaleY(1);transform-origin:bottom;opacity:1}}
+.animate-bar{animation:growUp 0.5s cubic-bezier(.22,.61,.36,1) both}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="grid">
+    <div class="panel">
+      <div class="panel-title" style="color:#48cdf2">Frequency-domain</div>
+      <div class="panel-sub">Uniform narrow-band filters</div>
+      <div class="chart-row">
+        <div class="y-axis-label">Amplitude (dBFS)</div>
+        <div class="y-axis">
+          <span class="y-label">0</span><span class="y-label">−3</span>
+          <span class="y-label">−6</span><span class="y-label">−9</span>
+        </div>
+        <div class="chart-col">
+          <div class="bars-outer" id="bars-freq"></div>
+        </div>
+      </div>
+      <div class="x-labels">
+        <span class="x-label">500</span><span class="x-label">1000</span><span class="x-label">1500</span>
+        <span class="x-label">2000</span><span class="x-label">2500</span><span class="x-label">3000</span><span class="x-label">3500+</span>
+      </div>
+      <div class="x-axis-label">Frequency (Hz)</div>
+      <div class="tags">
+        <div class="tag-item">Extra processing power</div>
+        <div class="tag-item">High-resolution spectral data</div>
+        <div class="tag-item">Enhanced speech contrast</div>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div class="panel">
+      <div class="panel-title" style="color:#00b496">Time-domain</div>
+      <div class="panel-sub">Cochlea-inspired variable filters</div>
+      <div class="chart-row">
+        <div class="y-axis-label">Amplitude (dBFS)</div>
+        <div class="y-axis">
+          <span class="y-label">0</span><span class="y-label">−3</span>
+          <span class="y-label">−6</span><span class="y-label">−9</span>
+        </div>
+        <div class="chart-col">
+          <div class="bars-outer" id="bars-time"></div>
+        </div>
+      </div>
+      <div class="x-labels">
+        <span class="x-label">500</span><span class="x-label">1000</span><span class="x-label">1500</span>
+        <span class="x-label">2000</span><span class="x-label">2500</span><span class="x-label">3000</span><span class="x-label">3500+</span>
+      </div>
+      <div class="x-axis-label">Frequency (Hz)</div>
+      <div class="tags">
+        <div class="tag-item">Variable-width filters</div>
+        <div class="tag-item">Low processing delay</div>
+        <div class="tag-item">Natural, authentic sound</div>
+      </div>
+    </div>
+  </div>
+  <div class="replay-wrap" style="display:flex;justify-content:center;margin-top:28px"><button onclick="replay()" style="font-family:'Noto Sans',sans-serif;font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#7b7e8f;background:none;border:1px solid #EBE9E7;padding:8px 20px;cursor:pointer">Replay</button></div>
+  <div class="footer-txt" id="footer">Neither approach is superior — each serves different listener preferences</div>
+</div>
+<script>
+function buildBars(){
+  const freq=document.getElementById('bars-freq');
+  const time=document.getElementById('bars-time');
+  freq.innerHTML=''; time.innerHTML='';
+  // 18 uniform bars — all height 100%, same visual top
+  for(let i=0;i<18;i++){
+    const b=document.createElement('span');
+    b.className='bar animate-bar';
+    b.style.cssText=`flex:1;height:100%;background:#48cdf2;animation-delay:${0.05+i*0.03}s`;
+    freq.appendChild(b);
+  }
+  // Cochlea bars — variable flex width, all height 100%
+  const w=[1,1,1,1,1,1,1.3,1.7,2.4,3.5,7];
+  w.forEach((v,i)=>{
+    const b=document.createElement('span');
+    b.className='bar animate-bar';
+    b.style.cssText=`flex:${v};height:100%;background:#00b496;animation-delay:${0.55+i*0.04}s`;
+    time.appendChild(b);
+  });
+  document.querySelectorAll('.tag-item').forEach(t=>t.style.opacity='0');
+  document.getElementById('footer').style.opacity='0';
+  document.querySelectorAll('.panel:first-child .tag-item').forEach((t,i)=>{ setTimeout(()=>t.style.opacity='1',700+i*150); });
+  document.querySelectorAll('.panel:last-child .tag-item').forEach((t,i)=>{ setTimeout(()=>t.style.opacity='1',1100+i*150); });
+  setTimeout(()=>document.getElementById('footer').style.opacity='1',1600);
+}
+function replay(){ buildBars(); }
+replay();
+</script>
+</body>
+</html>

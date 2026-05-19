@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WSA — Version 2 (Replay)</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#fff;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:40px}
+.wrap{font-family:'Noto Sans',sans-serif;padding:40px 32px 32px;max-width:900px;width:100%}
+.grid{display:grid;grid-template-columns:1fr 1px 1fr;gap:0}
+.divider{background:#EBE9E7}
+.panel{padding:0 32px}
+.panel:first-child{padding-left:0}
+.panel:last-child{padding-right:0}
+.panel-title{font-size:14px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-bottom:3px}
+.panel-sub{font-size:11px;font-weight:300;color:#7b7e8f;margin-bottom:20px;letter-spacing:.02em}
+.viz{display:flex;justify-content:center;align-items:center;height:240px}
+.tags{margin-top:28px;display:flex;flex-direction:column;gap:0}
+.tag-label{font-size:9px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#BBBCBC;margin-bottom:10px;opacity:0;transition:opacity 0.4s ease}
+.tag-item{font-size:12px;font-weight:300;color:#515065;line-height:1.4;padding:9px 0;border-top:1px solid #EBE9E7;opacity:0;transition:opacity 0.4s ease}
+.tag-item:last-child{border-bottom:1px solid #EBE9E7}
+.footer-txt{font-size:9px;font-weight:300;color:#BBBCBC;text-align:center;margin-top:36px;letter-spacing:.05em;text-transform:uppercase;opacity:0;transition:opacity 0.5s ease}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="grid">
+    <div class="panel">
+      <div class="panel-title" style="color:#48cdf2">Frequency-domain</div>
+      <div class="panel-sub">Precision. Parallel. Mechanical.</div>
+      <div class="viz"><svg id="svg-left" width="200" height="200" viewBox="0 0 200 200"></svg></div>
+      <div class="tags">
+        <div class="tag-label" id="label-freq">Key characteristics</div>
+        <div class="tag-item">Extra processing power</div>
+        <div class="tag-item">High-resolution spectral data</div>
+        <div class="tag-item">Enhanced speech contrast</div>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div class="panel">
+      <div class="panel-title" style="color:#00b496">Time-domain</div>
+      <div class="panel-sub">Organic. Adaptive. Human.</div>
+      <div class="viz"><svg id="svg-right" width="200" height="232" viewBox="0 0 200 232"></svg></div>
+      <div class="tags">
+        <div class="tag-label" id="label-time">Key characteristics</div>
+        <div class="tag-item">Variable-width filters</div>
+        <div class="tag-item">Low processing delay</div>
+        <div class="tag-item">Natural, authentic sound</div>
+      </div>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:center;margin-top:28px"><button onclick="replay()" style="font-family:'Noto Sans',sans-serif;font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#7b7e8f;background:none;border:1px solid #EBE9E7;padding:8px 20px;cursor:pointer">Replay</button></div>
+  <div class="footer-txt" id="footer">Neither approach is superior — each serves different listener preferences</div>
+</div>
+<script>
+function el(tag,attrs){const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const[k,v]of Object.entries(attrs))e.setAttribute(k,v);return e;}
+
+function buildGrid(){
+  const svg=document.getElementById('svg-left'); svg.innerHTML='';
+  const cols=9,rows=9,sz=16,gap=5,ox=8,oy=8,squares=[];
+  for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){
+    const rect=el('rect',{x:ox+c*(sz+gap),y:oy+r*(sz+gap),width:sz,height:sz,fill:'#48cdf2',opacity:'0'});
+    svg.appendChild(rect); squares.push({rect,row:r,col:c});
+  }
+  return squares;
+}
+
+function buildSpiral(){
+  const svg=document.getElementById('svg-right'); svg.innerHTML='';
+  // cy=108 gives top edge at 20 (gap=10 from label at y=10), bottom at 196, gap=30 to label at y=226
+  const cx=100,cy=108,turns=2.5,totalSegs=32,startR=8,endR=88,segments=[];
+  for(let i=0;i<totalSegs;i++){
+    const t=i/totalSegs,tN=(i+1)/totalSegs;
+    const r=startR+(endR-startR)*t,rN=startR+(endR-startR)*tN;
+    const angle=-Math.PI/2+t*turns*2*Math.PI,angleN=-Math.PI/2+tN*turns*2*Math.PI;
+    const thick=3+(r/endR)*13;
+    const line=el('line',{x1:cx+r*Math.cos(angle),y1:cy+r*Math.sin(angle),x2:cx+rN*Math.cos(angleN),y2:cy+rN*Math.sin(angleN),stroke:'#00b496','stroke-width':thick,'stroke-linecap':'round',opacity:'0'});
+    svg.appendChild(line); segments.push({line,finalOpacity:0.45+t*0.55});
+  }
+  function lbl(x,y,txt){const t=el('text',{x,y,'text-anchor':'middle','font-size':'7.5','font-family':'Noto Sans,sans-serif',fill:'#BBBCBC','font-weight':'300',opacity:'0'});t.textContent=txt;svg.appendChild(t);return t;}
+  return {segments, lblTop:lbl(cx,10,'Low freq — broad'), lblBot:lbl(cx,226,'High freq — narrow')};
+}
+
+function run(){
+  const squares=buildGrid();
+  const {segments,lblTop,lblBot}=buildSpiral();
+  squares.forEach(({rect,row,col})=>{ setTimeout(()=>{rect.style.transition='opacity 0.2s ease';rect.setAttribute('opacity','0.9');},80+row*60+col*18); });
+  segments.forEach(({line,finalOpacity},i)=>{ setTimeout(()=>{line.style.transition='opacity 0.15s ease';line.setAttribute('opacity',finalOpacity);},700+i*35); });
+  setTimeout(()=>{lblTop.style.transition='opacity 0.3s';lblTop.setAttribute('opacity','1');},700);
+  setTimeout(()=>{lblBot.style.transition='opacity 0.3s';lblBot.setAttribute('opacity','1');},1700);
+  setTimeout(()=>{document.getElementById('label-freq').style.cssText='opacity:1;transition:opacity 0.3s ease';},800);
+  document.querySelectorAll('.panel:first-child .tag-item').forEach((t,i)=>{ setTimeout(()=>{t.style.cssText='opacity:1;transition:opacity 0.35s ease';},950+i*120); });
+  setTimeout(()=>{document.getElementById('label-time').style.cssText='opacity:1;transition:opacity 0.3s ease';},1500);
+  document.querySelectorAll('.panel:last-child .tag-item').forEach((t,i)=>{ setTimeout(()=>{t.style.cssText='opacity:1;transition:opacity 0.35s ease';},1650+i*120); });
+  setTimeout(()=>{document.getElementById('footer').style.cssText='opacity:1;transition:opacity 0.4s ease';},2100);
+}
+function replay(){ document.querySelectorAll('.tag-item,.tag-label,.footer-txt').forEach(e=>{e.style.opacity='0';}); run(); }
+run();
+</script>
+</body>
+</html>
